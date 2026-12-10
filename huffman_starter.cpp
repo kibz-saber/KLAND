@@ -53,7 +53,7 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // helper functions you need, write them above, and return the step's answer
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
-string solveStep1(){
+string solveStep1(){ // Jed
     string s = readFile("s1_text.txt");
     string output = "";
     unordered_map<char,int> frequency;
@@ -104,8 +104,28 @@ string solveStep1(){
 }
 string solveStep2()  { /* s2_table.txt           */ return ""; }
 string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
-string solveStep4()  { /* s4_queue.txt           */ return ""; }
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
+string solveStep4(){  // Jed
+    vector<pair<int,char>> counts;
+    freopen("s4_queue.txt", "r", stdin);
+    pair<int,char> item;
+    
+    for(int i = 0; i < 20; i++){
+        cin >> item.first >> item.second;
+        counts.push_back(item);
+    }
+    sort(counts.begin(), counts.end(), [](const auto& a, const auto& b) {
+        if (a.first != b.first) {
+            return a.first < b.first;
+        }
+        return a.second < b.second;
+    });
+    string output = "";
+    for(pair<int,char> items : counts){
+        output += items.second;
+    }
+    return output;
+}
+string solveStep5(){  return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
@@ -117,20 +137,19 @@ string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ re
 // ----------------------------------------------------------------- main ----
 // Run:  ./huff 3     -> prints step 3's answer and its stage key
 int main(int argc, char** argv) {
-    // if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
-    // int step = atoi(argv[1]);
-    // string answer;
-    // switch (step) {
-    //     case 1: answer = solveStep1(); break;   case 2: answer = solveStep2(); break;
-    //     case 3: answer = solveStep3(); break;   case 4: answer = solveStep4(); break;
-    //     case 5: answer = solveStep5(); break;   case 6: answer = solveStep6(); break;
-    //     case 7: answer = solveStep7(); break;   case 8: answer = solveStep8(); break;
-    //     case 9: answer = solveStep9(); break;   case 10: answer = solveStep10(); break;
-    //     case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
-    //     default: cout << "Steps are 1-12\n"; return 0;
-    // }
-    cout << "Step " << 1 << " answer: \n" << solveStep1() << "\n";
-    cout << "Stage key: " << checksum(solveStep1()) << "  (last two digits: " << checksum(solveStep1()) % 100 << ")\n";
-    cout << solveStep1() << "\n";
+    if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
+    int step = atoi(argv[1]);
+    string answer;
+    switch (step) {
+        case 1: answer = solveStep1(); break;   case 2: answer = solveStep2(); break;
+        case 3: answer = solveStep3(); break;   case 4: answer = solveStep4(); break;
+        case 5: answer = solveStep5(); break;   case 6: answer = solveStep6(); break;
+        case 7: answer = solveStep7(); break;   case 8: answer = solveStep8(); break;
+        case 9: answer = solveStep9(); break;   case 10: answer = solveStep10(); break;
+        case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
+        default: cout << "Steps are 1-12\n"; return 0;
+    }
+    cout << "Step " << step << " answer: \n" << answer << "\n";
+    cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
     return 0;
 }

@@ -1,4 +1,3 @@
-# push these (number, letter) pairs in this order; pop all; smallest number first, ties by smaller letter
 6 E
 7 U
 1 C
