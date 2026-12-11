@@ -6,7 +6,7 @@
 //        no other pair's code. The final message is opened live.
 //
 //  Build:  g++ -std=c++17 huffman_starter.cpp -o huff
-//  Run:    ./huff 1 
+//  Run:    ./huff 1
 //
 //  Log who was DRIVER (typing) for each function, e.g.  // driver: Aline
 // ============================================================================
@@ -17,36 +17,57 @@ typedef long long ll;
 // ---------------------------------------------------------------- given ----
 // Stage key: run this on your answer and show the number to your teacher.
 const ll MOD = 1000000007LL;
-ll checksum(const string& s) {
+ll checksum(const string &s)
+{
     ll h = 0;
-    for (unsigned char b : s) h = (h * 131 + b) % MOD;
+    for (unsigned char b : s)
+        h = (h * 131 + b) % MOD;
     return h;
 }
 
 // Reads a whole file (text or binary) into a string of bytes.
-string readFile(const string& path) {
+string readFile(const string &path)
+{
     ifstream in(path, ios::binary);
-    if (!in) { cerr << "Cannot open " << path << "\n"; exit(1); }
+    if (!in)
+    {
+        cerr << "Cannot open " << path << "\n";
+        exit(1);
+    }
     return string((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
 }
 
 // Splits a clue .txt file into its parts. A line starting with "# Part" starts
 // a new part; other "#" lines are skipped. parts[0] = Part A, parts[1] = Part B ...
-vector<string> partsOf(const string& path) {
-    istringstream in(readFile(path)); string line; vector<string> parts;
-    while (getline(in, line)) {
-        if (!line.empty() && line[0] == '#') {
-            if (line.find("Part") != string::npos) parts.push_back("");
+vector<string> partsOf(const string &path)
+{
+    istringstream in(readFile(path));
+    string line;
+    vector<string> parts;
+    while (getline(in, line))
+    {
+        if (!line.empty() && line[0] == '#')
+        {
+            if (line.find("Part") != string::npos)
+                parts.push_back("");
             continue;
         }
-        if (parts.empty()) parts.push_back("");
+        if (parts.empty())
+            parts.push_back("");
         parts.back() += line + "\n";
     }
     return parts;
 }
 
 // Keeps only the '0' and '1' characters (removes line breaks).
-string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c == '1') b += c; return b; }
+string onlyBits(const string &s)
+{
+    string b;
+    for (char c : s)
+        if (c == '0' || c == '1')
+            b += c;
+    return b;
+}
 
 // ------------------------------------------------------------ your code ----
 // Design is YOUR decision. For each step, decide which data structures and
@@ -102,8 +123,38 @@ string solveStep1(){ // Jed
     }
     return output;
 }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
+string solveStep2(const char * fi,int rn){ // Kibe
+    freopen(fi, "r", stdin);
+    unordered_map<string, int> se;
+    for (int k = 0; k < rn; k++)
+    {
+        int m;
+        string e;
+        cin >> m >> e;
+        se[e] = m;
+    }
+    string c;
+    cin >> c;
+    ll sz = c.size();
+    string cur;
+    string ans;
+    for (int y = 0; y < sz; y++)
+    {
+        cur.push_back(c[y]);
+        auto it = se.find(cur);
+        if (it != se.end())
+        {
+            char ok = (char)it->second;
+            cur.clear();
+
+            ans += ok;
+        }
+    }
+    return ans;
+}
+string solveStep3(){ // Kibe
+   solveStep2("clue1_codebook.txt",37);
+}
 string solveStep4(){  // Jed
     vector<pair<int,char>> counts;
     freopen("s4_queue.txt", "r", stdin);
@@ -125,11 +176,11 @@ string solveStep4(){  // Jed
     }
     return output;
 }
-string solveStep5(){  return ""; }
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
-string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
-string solveStep9()  { /* s9_bits.txt            */ return ""; }
+string solveStep5() { /* s5_freq.txt            */ return ""; }
+string solveStep6() { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+string solveStep7() { /* s7_freq.txt            */ return ""; }
+string solveStep8() { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
+string solveStep9() { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
