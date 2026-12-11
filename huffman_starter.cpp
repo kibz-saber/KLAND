@@ -153,7 +153,7 @@ string solveStep2(const char * fi,int rn){ // Kibe
     return ans;
 }
 string solveStep3(){ // Kibe
-   solveStep2("clue1_codebook.txt",37);
+    return solveStep2("clue1_codebook.txt",37);
 }
 string solveStep4(){  // Jed
     vector<pair<int,char>> counts;
@@ -188,18 +188,20 @@ string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ re
 // ----------------------------------------------------------------- main ----
 // Run:  ./huff 3     -> prints step 3's answer and its stage key
 int main(int argc, char** argv) {
-    if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
-    int step = atoi(argv[1]);
+    // if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
+    // int step = atoi(argv[1]);
+    // string answer;
+    // switch (step) {
+    //     case 1: answer = solveStep1(); break;   case 2: answer = solveStep2(); break;
+    //     case 3: answer = solveStep3(); break;   case 4: answer = solveStep4(); break;
+    //     case 5: answer = solveStep5(); break;   case 6: answer = solveStep6(); break;
+    //     case 7: answer = solveStep7(); break;   case 8: answer = solveStep8(); break;
+    //     case 9: answer = solveStep9(); break;   case 10: answer = solveStep10(); break;
+    //     case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
+    //     default: cout << "Steps are 1-12\n"; return 0;
+    // }
+    int step;
     string answer;
-    switch (step) {
-        case 1: answer = solveStep1(); break;   case 2: answer = solveStep2(); break;
-        case 3: answer = solveStep3(); break;   case 4: answer = solveStep4(); break;
-        case 5: answer = solveStep5(); break;   case 6: answer = solveStep6(); break;
-        case 7: answer = solveStep7(); break;   case 8: answer = solveStep8(); break;
-        case 9: answer = solveStep9(); break;   case 10: answer = solveStep10(); break;
-        case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
-        default: cout << "Steps are 1-12\n"; return 0;
-    }
     cout << "Step " << step << " answer: \n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
     return 0;
