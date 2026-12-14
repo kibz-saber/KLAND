@@ -69,6 +69,139 @@ string onlyBits(const string &s)
     return b;
 }
 
+vector<pair<int,char>> sort_helper(vector<pair<int,char>> &counts, int type){
+    if(type == 1){
+        sort(counts.begin(), counts.end(), [](const auto& a, const auto& b) {
+            if (a.first != b.first) {
+                return a.first > b.first;
+            }
+            return a.second < b.second;
+        });
+        return counts;
+    }
+    if(type == 2){
+        sort(counts.begin(), counts.end(), [](const auto& a, const auto& b) {
+            if (a.first != b.first) {
+                return a.first < b.first;
+            }
+            return a.second < b.second;
+        });
+        return counts;
+    }
+}
+
+#define MAX_SIZE 100
+
+class HuffmanTreeNode {
+public:
+    // Stores character
+    char data;
+    // Stores frequency of
+    // the character
+    int freq;
+    // Left child of the
+    // current node
+    HuffmanTreeNode* left;
+    // Right child of the
+    // current node
+    HuffmanTreeNode* right;
+    // Initializing the
+    // current node
+    HuffmanTreeNode(char character, int frequency){
+        data = character;
+        freq = frequency;
+        left = right = NULL;
+    }
+};
+
+// Custom comparator class
+class Compare {
+public:
+    bool operator()(HuffmanTreeNode* a,HuffmanTreeNode* b){
+        // Defining priority on
+        // the basis of frequency
+        return a->freq > b->freq;
+    }
+};
+
+// Function to generate Huffman
+// Encoding Tree
+HuffmanTreeNode* generateTree(priority_queue<HuffmanTreeNode*,vector<HuffmanTreeNode*>,Compare> pq){
+    // We keep on looping till
+    // only one node remains in
+    // the Priority Queue
+    while (pq.size() != 1) {
+        // Node which has least
+        // frequency
+        HuffmanTreeNode* left = pq.top();
+        // Remove node from
+        // Priority Queue
+        pq.pop();
+        // Node which has least
+        // frequency
+        HuffmanTreeNode* right = pq.top();
+        // Remove node from
+        // Priority Queue
+        pq.pop();
+        // A new node is formed
+        // with frequency left->freq
+        // + right->freq
+        // We take data as '$'
+        // because we are only
+        // concerned with the
+        // frequency
+        HuffmanTreeNode* node = new HuffmanTreeNode('$',
+                                  left->freq + right->freq);
+        node->left = left;
+        node->right = right;
+        // Push back node
+        // created to the
+        // Priority Queue
+        pq.push(node);
+    }
+
+    return pq.top();
+}
+
+// Function to print the
+// huffman code for each
+// character.
+string global_answer;
+unordered_map<char,string> global_map;
+// It uses arr to store the codes
+void printCodes(HuffmanTreeNode* root, int arr[], int top){
+    if (root->left) {
+        arr[top] = 0;
+        printCodes(root->left,arr, top + 1);
+    }
+    if (root->right) {
+        arr[top] = 1;
+        printCodes(root->right, arr, top + 1);
+    }
+    if (!root->left && !root->right) {
+        for (int i = 0; i < top; i++) {
+            global_answer += to_string(arr[i]);
+        }
+        global_map[root->data] = global_answer;
+        global_answer = "";
+    }
+}
+
+void HuffmanCodes(char data[], int freq[], int size){
+    priority_queue<HuffmanTreeNode*,vector<HuffmanTreeNode*>,Compare>pq;
+
+    for(int i = 0; i < size; i++ ){
+        HuffmanTreeNode* newNode = new HuffmanTreeNode(data[i], freq[i]);
+        pq.push(newNode);
+    }
+    // Generate Huffman Encoding
+    // Tree and get the root node
+    HuffmanTreeNode* root = generateTree(pq);
+    // Print Huffman Codes
+    int arr[MAX_SIZE], top = 0;
+    printCodes(root, arr, top);
+}
+
 // ------------------------------------------------------------ your code ----
 // Design is YOUR decision. For each step, decide which data structures and
 // helper functions you need, write them above, and return the step's answer
@@ -111,12 +244,7 @@ string solveStep1(){ // Jed
         }
     }
     
-    sort(counts.begin(), counts.end(), [](const auto& a, const auto& b) {
-        if (a.first != b.first) {
-            return a.first > b.first;
-        }
-        return a.second < b.second;
-    });
+    sort_helper(counts,1);
     for(pair<int,char> p : counts){
         char t = p.second;
         output += t;
@@ -164,19 +292,43 @@ string solveStep4(){  // Jed
         cin >> item.first >> item.second;
         counts.push_back(item);
     }
-    sort(counts.begin(), counts.end(), [](const auto& a, const auto& b) {
-        if (a.first != b.first) {
-            return a.first < b.first;
-        }
-        return a.second < b.second;
-    });
+    sort_helper(counts,2);
     string output = "";
     for(pair<int,char> items : counts){
         output += items.second;
     }
     return output;
 }
-string solveStep5() { /* s5_freq.txt            */ return ""; }
+string solveStep5() {
+    vector<char> data1;
+    vector<int> freq1;
+    vector<char> present;
+    int in1;
+    int in2;
+    freopen("s5_freq.txt", "r", stdin);
+    for(int i = 0; i < 9;i++){
+       cin >> in1 >> in2;
+       data1.push_back((char)(in1));
+       present.push_back((char)(in1));
+       freq1.push_back(in2); 
+    }
+    char data[data1.size()];
+    for(int i = 0; i < data1.size();i++){
+        data[i] = data1[i];
+    }
+    int freq[freq1.size()];
+    for(int i = 0; i < freq1.size();i++){
+        freq[i] = freq1[i];
+    }
+    int size = sizeof(data) / sizeof(data[0]);
+    HuffmanCodes(data, freq, size);
+    sort(present.begin(),present.end());
+    string ans = "";
+    for(char element : present){
+        ans += global_map[element];
+    }
+    return ans;
+}
 string solveStep6() { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7() { /* s7_freq.txt            */ return ""; }
 string solveStep8() { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
@@ -188,9 +340,9 @@ string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ re
 // ----------------------------------------------------------------- main ----
 // Run:  ./huff 3     -> prints step 3's answer and its stage key
 int main(int argc, char** argv) {
-    // if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
-    // int step = atoi(argv[1]);
-    // string answer;
+    if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
+    int step = atoi(argv[1]);
+    string answer;
     // switch (step) {
     //     case 1: answer = solveStep1(); break;   case 2: answer = solveStep2(); break;
     //     case 3: answer = solveStep3(); break;   case 4: answer = solveStep4(); break;
@@ -200,8 +352,6 @@ int main(int argc, char** argv) {
     //     case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
     //     default: cout << "Steps are 1-12\n"; return 0;
     // }
-    int step;
-    string answer;
     cout << "Step " << step << " answer: \n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
     return 0;
