@@ -1,4 +1,3 @@
-# <ASCII code> <frequency>  -> build the tree, then write it as pre-order bits
 32 1
 69 1
 73 5
