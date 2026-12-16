@@ -93,12 +93,14 @@ vector<pair<int,char>> sort_helper(vector<pair<int,char>> &counts, int type){
 
 #define MAX_SIZE 100
 int order = 0;
+ll idadd=0;
 
 class HuffmanTreeNode {
 public:
     char data;
     int freq;
-    int order; // Tracks creation order
+    int order;
+    int id;
     HuffmanTreeNode* left;
     HuffmanTreeNode* right;
 
@@ -107,6 +109,11 @@ public:
         freq = frequency;
         order = creationOrder;
         left = right = NULL;
+        id=(int)data;
+        if(id==36){
+            id=256+idadd;
+            idadd++;
+    }
     }
 };
 
@@ -114,60 +121,64 @@ class Compare {
 public:
     bool operator()(HuffmanTreeNode* a, HuffmanTreeNode* b) {
         if (a->freq == b->freq) {
-            return a->order > b->order; // Older node has higher priority
+            return a->order > b->order;
         }
         return a->freq > b->freq;
     }
 };
 
+class Compare2 {
+public:
+    bool operator()(HuffmanTreeNode* a,HuffmanTreeNode* b){
+        // Defining priority on
+        // the basis of frequency
+        if(a->freq!=b->freq){
+            return a->freq > b->freq;
+        }
+        else{
+            return a->id > b-> id;
+        }
+        
+    }
+};
 
-// Function to generate Huffman
-// Encoding Tree
+
+template <typename Compare>
 HuffmanTreeNode* generateTree(priority_queue<HuffmanTreeNode*,vector<HuffmanTreeNode*>,Compare> pq){
-    // We keep on looping till
-    // only one node remains in
-    // the Priority Queue
     while (pq.size() != 1) {
-        // Node which has least
-        // frequency
         HuffmanTreeNode* left = pq.top();
-        // Remove node from
-        // Priority Queue
         pq.pop();
-        // Node which has least
-        // frequency
         HuffmanTreeNode* right = pq.top();
-        // Remove node from
-        // Priority Queue
         pq.pop();
-        // A new node is formed
-        // with frequency left->freq
-        // + right->freq
-        // We take data as '$'
-        // because we are only
-        // concerned with the
-        // frequency
-        HuffmanTreeNode* node = new HuffmanTreeNode('$',
-                                  left->freq + right->freq, order);
-                                  order+= 1;
+        HuffmanTreeNode* node = new HuffmanTreeNode('$',left->freq + right->freq, order);
+        order+= 1;
         node->left = left;
         node->right = right;
-        // Push back node
-        // created to the
-        // Priority Queue
         pq.push(node);
     }
 
     return pq.top();
 }
 
-// Function to print the
-// huffman code for each
-// character.
 string global_answer;
 unordered_map<char,string> global_map;
 unordered_map<string,char> global_map_2;
-// It uses arr to store the codes
+
+void printCodes(HuffmanTreeNode* root,
+                unordered_map<char, string>& codes,
+                string current_code) {
+
+    if (!root) return;
+
+    if (!root->left && !root->right) {
+        codes[root->data] = current_code;
+        return;
+    }
+
+    printCodes(root->left, codes, current_code + "0");
+    printCodes(root->right, codes, current_code + "1");
+}
+
 void printCodes(HuffmanTreeNode* root, int arr[], int top){
     if (root->left) {
         arr[top] = 0;
@@ -195,13 +206,61 @@ void HuffmanCodes(char data[], int freq[], int size){
         order += 1;
         pq.push(newNode);
     }
-    // Generate Huffman Encoding
-    // Tree and get the root node
+
     HuffmanTreeNode* root = generateTree(pq);
-    // Print Huffman Codes
+
     int arr[MAX_SIZE], top = 0;
     printCodes(root, arr, top);
 }
+
+string toBinary8(char c) {
+    string result = "";
+    int x = (unsigned char)c;
+
+    for (int i = 7; i >= 0; i--) {
+        result += ((x >> i) & 1) + '0';
+    }
+
+    return result;
+}
+
+HuffmanTreeNode* HuffmanCodes(char data[], int freq[], int size,
+                  unordered_map<char, string>& codes) {
+
+    priority_queue<HuffmanTreeNode*,
+                   vector<HuffmanTreeNode*>,
+                   Compare> pq;
+
+    for (int i = 0; i < size; i++) {
+        HuffmanTreeNode* newNode =
+            new HuffmanTreeNode(data[i], freq[i],order);
+            order += 1;
+
+        pq.push(newNode);
+    }
+
+    HuffmanTreeNode* root = generateTree(pq);
+
+    printCodes(root, codes, "");
+    return root;
+}
+void serial(HuffmanTreeNode* root,string &ans){
+    if(root->left==nullptr&&root->right==nullptr){
+        ans+='1';
+        ans+=toBinary8(root->data) ;
+    }
+    else{
+        ans+='0';
+        if(root->left!=nullptr){
+            serial(root->left,ans);
+        }
+        if(root->right!=nullptr){
+            serial(root->right,ans);
+        }
+    }
+
+}
+
 
 // ------------------------------------------------------------ your code ----
 // Design is YOUR decision. For each step, decide which data structures and
@@ -348,7 +407,49 @@ string solveStep6(){ // Jed
     }
     return answer;
 }
-string solveStep7() { /* s7_freq.txt            */ return ""; }
+string solveStep7() { 
+    unordered_map<char,string> kmap;
+     vector<char> data1;
+     vector<int> freq1;
+     vector<char> present;
+    int in1;
+    int in2;
+    freopen("s7_freq.txt", "r", stdin);
+    for(int i = 0; i < 8;i++){
+       cin >> in1 >> in2;
+       data1.push_back((char)(in1));
+    //present.push_back((char)(in1));
+    freq1.push_back(in2); 
+     }
+    char data[data1.size()];
+    for(int i = 0; i < data1.size();i++){
+        data[i] = data1[i];
+    }
+    int freq[freq1.size()];
+    for(int i = 0; i < freq1.size();i++){
+        freq[i] = freq1[i];}
+    
+     int size = sizeof(data) / sizeof(data[0]);
+    priority_queue<HuffmanTreeNode*,
+                   vector<HuffmanTreeNode*>,
+                   Compare2> pq;
+
+    for (int i = 0; i < size; i++) {
+        HuffmanTreeNode* newNode =
+            new HuffmanTreeNode(data[i], freq[i],order);
+            order += 1;
+
+        pq.push(newNode);
+    }
+
+    HuffmanTreeNode* nm = generateTree(pq);
+    
+    string ans = "";
+    string curr="";
+    serial(nm,ans);
+    
+     return ans;
+    }
 string solveStep8() { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9() { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
@@ -371,7 +472,7 @@ int main(int argc, char** argv) {
     //     default: cout << "Steps are 1-12\n"; return 0;
     // }
     int step = 6;
-    string answer = solveStep6();
+    string answer = solveStep7();
     cout << "Step " << step << " answer: \n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
     return 0;
