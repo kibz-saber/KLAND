@@ -451,7 +451,10 @@ string solveStep7() {
      return ans;
     }
 string solveStep8() { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
-string solveStep9() { /* s9_bits.txt            */ return ""; }
+string solveStep9() {
+    
+    return "";
+}
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
@@ -471,8 +474,8 @@ int main(int argc, char** argv) {
     //     case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
     //     default: cout << "Steps are 1-12\n"; return 0;
     // }
-    int step = 6;
-    string answer = solveStep7();
+    int step = 9;
+    string answer = solveStep9();
     cout << "Step " << step << " answer: \n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
     return 0;
