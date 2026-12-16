@@ -173,7 +173,7 @@ HuffmanTreeNode* generateTree(priority_queue<HuffmanTreeNode*,vector<HuffmanTree
         // We take data as '$'
         // because we are only
         // concerned with the
-        // frequency
+        // frequencyndungukibe02@gmail.com
         HuffmanTreeNode* node = new HuffmanTreeNode('$',
                                   left->freq + right->freq);
         node->left = left;
@@ -192,7 +192,7 @@ HuffmanTreeNode* generateTree(priority_queue<HuffmanTreeNode*,vector<HuffmanTree
 // character.
 
 
-// It uses arr to store the codes
+// It uses  map codes to store the codes
 void printCodes(HuffmanTreeNode* root,
                 unordered_map<char, string>& codes,
                 string current_code) {
@@ -254,13 +254,19 @@ void serial(HuffmanTreeNode* root,string &ans){
     }
 
 }
+char b8tochar(string b){
+    char cha = static_cast<char>(std::bitset<8>(b).to_ulong());
+    return cha;
+}
+
+
 
 // ------------------------------------------------------------ your code ----
 // Design is YOUR decision. For each step, decide which data structures and
 // helper functions you need, write them above, and return the step's answer
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
-string solveStep1(){ // Jed
+string solveStep1(){ 
     string s = readFile("s1_text.txt");
     string output = "";
     unordered_map<char,int> frequency;
@@ -304,7 +310,7 @@ string solveStep1(){ // Jed
     }
     return output;
 }
-string solveStep2(const char * fi,int rn){ // Kibe
+string solveStep2(const char * fi,int rn){ 
     freopen(fi, "r", stdin);
     unordered_map<string, int> se;
     for (int k = 0; k < rn; k++)
@@ -333,10 +339,10 @@ string solveStep2(const char * fi,int rn){ // Kibe
     }
     return ans;
 }
-string solveStep3(){ // Kibe
+string solveStep3(){ 
     return solveStep2("clue1_codebook.txt",37);
 }
-string solveStep4(){  // Jed
+string solveStep4(){  
     vector<pair<int,char>> counts;
     freopen("s4_queue.txt", "r", stdin);
     pair<int,char> item;
@@ -385,17 +391,14 @@ string solveStep5() {
 }
 string solveStep6() { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7() { 
-    unordered_map<char,string> kmap;
      vector<char> data1;
      vector<int> freq1;
-     vector<char> present;
     int in1;
     int in2;
     freopen("s7_freq.txt", "r", stdin);
     for(int i = 0; i < 8;i++){
        cin >> in1 >> in2;
        data1.push_back((char)(in1));
-    //present.push_back((char)(in1));
     freq1.push_back(in2); 
      }
     char data[data1.size()];
@@ -421,12 +424,82 @@ string solveStep7() {
     HuffmanTreeNode* nm = generateTree(pq);
     
     string ans = "";
-    string curr="";
     serial(nm,ans);
     
      return ans;
     }
-string solveStep8() { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
+string solveStep8() { 
+    freopen("clue3_tree_map.txt","r",stdin);
+    string x;
+    int y;
+    string z;
+    cin>>x>>y>>z;
+    ll x1= x.size();
+    string c;
+    bool st=false;
+    
+    unordered_map<char,string>bro;
+    stack<HuffmanTreeNode*>ok;
+    HuffmanTreeNode* root = new HuffmanTreeNode('$', 2);
+    ok.push(root);
+    for(int i=1;i<x1;i++){
+
+        if(st==false && x[i]=='1'){
+                st=true;
+        }
+        else if(st==true){
+            c+=x[i];
+            if(c.size()==8){
+               
+                st=false;
+                char k = b8tochar(c);
+                HuffmanTreeNode* mm = new HuffmanTreeNode(k, 2);
+                if(ok.top()->left==nullptr){
+                    ok.top()->left=mm;
+                }
+                else if(ok.top()->right==nullptr){
+                    ok.top()->right=mm;
+                    ok.pop();
+                }
+                c="";
+            }
+            
+        }
+        else {
+            HuffmanTreeNode* km = new HuffmanTreeNode('$', 2);
+            if(ok.top()->left==nullptr){
+                    ok.top()->left=km;
+                }
+            else if(ok.top()->right==nullptr){
+                    ok.top()->right=km;
+                    ok.pop();
+                }
+            ok.push(km);
+            
+        }
+          
+    }
+    printCodes(root, bro, "");
+    unordered_map<string,char>yo;
+    for (const auto& [key, value] : bro) { 
+    yo[value]=key;
+}
+ll z1 = z.size();
+string cur,ans;
+for(int q=0;q<z1;q++){
+    cur.push_back(z[q]);
+        auto it = yo.find(cur);
+        if (it != yo.end())
+        {
+            char ok = (char)it->second;
+            cur.clear();
+
+            ans += ok;
+        }
+}
+
+
+     return ans; }
 string solveStep9() { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
@@ -447,8 +520,9 @@ int main(int argc, char** argv) {
     //     case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
     //     default: cout << "Steps are 1-12\n"; return 0;
     // }
-    answer=solveStep7();
+    answer=solveStep8();
     cout << "Step " << 7<< " answer: \n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
+    
     return 0;
 }
