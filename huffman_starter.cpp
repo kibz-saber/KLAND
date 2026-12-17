@@ -500,7 +500,25 @@ for(int q=0;q<z1;q++){
 
 
      return ans; }
-string solveStep9() { /* s9_bits.txt            */ return ""; }
+string solveStep9() {
+    freopen("s9_bits.txt", "r", stdin);
+    string s;
+    cin >> s;
+    
+    // Pad the bit string with trailing '0's until its length is a multiple of 8
+    while (s.size() % 8 != 0) {
+        s += '0';
+    }
+
+    string ans = "";
+    for (size_t i = 0; i < s.size(); i += 8) {
+        string byteStr = s.substr(i, 8);
+        unsigned long val = std::stoul(byteStr, nullptr, 2);
+        ans += static_cast<char>(val);
+    }
+    cout << ans.size() << "\n";
+    return ans;
+}
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
